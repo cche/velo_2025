@@ -1,0 +1,2 @@
+sequential_time,mpi_time,speedup,efficiency,num_workers,num_tasks,overhead,overhead_percentage,scalability,bottlenecks
+75.47068428993225,21.6651132106781,3.483512112585452,116.11707041951507,3,100,-3.4917815526326486,-16.117070419515056,116.11707041951507,[]

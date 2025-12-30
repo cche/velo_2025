@@ -1,0 +1,4 @@
+worker_rank,tasks_completed,percentage
+1,37,37.0
+3,32,32.0
+2,31,31.0
