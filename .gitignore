@@ -1,4 +1,25 @@
-__pycache__
-results/
+# Python caches
+__pycache__/
+*.pyc
+
+*.prof
+
+
+# Virtual environment
+venv/
+
+# Singularity image lourde
 velo_env.sif
-.devcontainer/devcontainer.json
+
+# Dossiers de simulations volumineux à ignorer
+mpi/
+multiprocessing/
+multiprocessing_large/
+results_100_sims/
+results_prod_/
+test_large/
+test_large_comparison/
+test_results/
+thread/
+.profile
+

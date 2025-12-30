@@ -1,0 +1,14 @@
+{
+    "steps": 10000,
+    "p1": 0.5,
+    "p2": 0.47,
+    "init_mailly": 10,
+    "init_moulin": 5,
+    "seed": 123,
+    "out_csv": "results.csv",
+    "out_metrics": "metrics.json",
+    "plot": true,
+    "multi_plot": true,
+    "plots_dir": "simulation_plots",
+    "verbose": true
+}

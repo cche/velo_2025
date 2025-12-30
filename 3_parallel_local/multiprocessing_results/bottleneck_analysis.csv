@@ -1,0 +1,2 @@
+sequential_time,parallel_time,speedup,efficiency,ideal_time,overhead,bottlenecks,parallel_fraction_estimate
+0.09415483474731445,0.09451985359191895,0.996138178057486,24.90345445143715,0.027069514989852907,0.06745033860206603,"['High parallelization overhead (process creation/communication)', 'Too few tasks per worker (workload imbalance)', 'Parallel slowdown (communication overhead exceeds benefits)']",0.95

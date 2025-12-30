@@ -1,0 +1,12 @@
+Bootstrap: docker
+From: python:3.12-slim
+
+%labels
+    Author Yaya_Toure
+    Description Environnement Python 3.12 pour velo_2025
+
+%post
+    pip install numpy pandas matplotlib
+
+%runscript
+    exec python "$@"
