@@ -14,6 +14,13 @@ python run_parallel.py --params params.csv --workers auto --out-dir multiprocess
 python run_mpi.py --params params.csv --workers auto --out-dir mpi/
 ```
 
+
+## Note
+Les dossiers de résultats volumineux (MPI, multiprocessing, tests de charge)
+sont volontairement ignorés via `.gitignore`.
+Seuls les résultats synthétiques (CSV, PNG) nécessaires à l’analyse sont versionnés.
+
+
 # Avec 4 paramètres (démonstration)
 python run_parallel.py --params params.csv --workers auto --out-dir multiprocessing/
 

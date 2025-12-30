@@ -1,3 +1,10 @@
+## Note
+Les dossiers de résultats volumineux (MPI, multiprocessing, tests de charge)
+sont volontairement ignorés via `.gitignore`.
+Seuls les résultats synthétiques (CSV, PNG) nécessaires à l’analyse sont versionnés.
+
+
+
 # Bike-Sharing Simulation: From Single Core to HPC
 
 This repository contains a progressive series of exercises designed to teach computational methods and high-performance computing (HPC) concepts through a bike-sharing simulation model.
@@ -16,6 +23,8 @@ By completing these exercises, you will learn:
 - **HPC cluster computing** with SLURM
 - **Containerization** for reproducible computing
 - **Data aggregation** and visualization techniques
+
+
 
 ## Repository Structure
 
