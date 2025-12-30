@@ -1,7 +1,6 @@
 from dataclasses import dataclass
-from typing import Dict
+from typing import Dict, List
 import numpy as np
-import pandas as pd
 
 
 @dataclass
@@ -11,6 +10,8 @@ class State:
     Attributes:
         mailly: Number of bikes at Mailly station
         moulin: Number of bikes at Moulin station
+        unmet_mailly: Number of unmet requests at Mailly
+        unmet_moulin: Number of unmet requests at Moulin
     """
 
     mailly: int
@@ -24,7 +25,7 @@ def step(
     p1: float,
     p2: float,
     rng: np.random.Generator,
-    metrics: Dict[str, int],
+    metrics: Dict[str, List[int]],
 ) -> State:
     """Simulate one time step of the bike-sharing system.
 
@@ -37,13 +38,40 @@ def step(
 
     Returns:
         Updated state after one simulation step
-
-    Note:
-        - Update the state by moving bikes between stations based on probabilities
-        - If a station has no bikes available, increment the appropriate unmet demand counter
     """
-    # TODO: Implement the step logic including unmet tracking
-    pass
+    # Create a copy of the current state
+    new_state = State(
+        mailly=state.mailly,
+        moulin=state.moulin,
+        unmet_mailly=state.unmet_mailly,
+        unmet_moulin=state.unmet_moulin
+    )
+    
+    # Check if someone wants to go from Mailly to Moulin
+    if rng.random() < p1:
+        if new_state.mailly > 0:
+            # A bike is available, move it
+            new_state.mailly -= 1
+            new_state.moulin += 1
+        else:
+            # No bike available at Mailly, increment unmet demand
+            new_state.unmet_mailly += 1
+    
+    # Check if someone wants to go from Moulin to Mailly
+    if rng.random() < p2:
+        if new_state.moulin > 0:
+            # A bike is available, move it
+            new_state.moulin -= 1
+            new_state.mailly += 1
+        else:
+            # No bike available at Moulin, increment unmet demand
+            new_state.unmet_moulin += 1
+    
+    # Update metrics lists
+    metrics['unmet_mailly'].append(new_state.unmet_mailly)
+    metrics['unmet_moulin'].append(new_state.unmet_moulin)
+    
+    return new_state
 
 
 def run_simulation(
@@ -57,25 +85,59 @@ def run_simulation(
     """Run a complete bike-sharing simulation with extended metrics.
 
     Args:
-        initial: Initial state of the system
+        initial_mailly: Initial number of bikes at Mailly station
+        initial_moulin: Initial number of bikes at Moulin station
         steps: Number of simulation steps to run
         p1: Probability of movement from Mailly to Moulin
         p2: Probability of movement from Moulin to Mailly
         seed: Random seed for reproducibility
 
     Returns:
-        - Dictionary indexed by step, metrics including:
-            - 'mailly': Number of bikes at Mailly station
-            - 'moulin': Number of bikes at Moulin station
-            - 'unmet_mailly': Number of unmet requests at Mailly
-            - 'unmet_moulin': Number of unmet requests at Moulin
-            - 'final_imbalance': Final difference between station bike counts
-
-    Note:
-        - Create the state object with initial bike counts
-        - Initialize metrics dictionary with all required counters
-        - Record state at each time step for the DataFrame
-        - Calculate final imbalance as mailly - moulin
+        Dictionary with simulation metrics
     """
-    # TODO: Implement the simulation loop with extended metrics
-    pass
+    # Validate input parameters
+    if not 0 <= p1 <= 1:
+        raise ValueError(f"p1 must be between 0 and 1, got {p1}")
+    if not 0 <= p2 <= 1:
+        raise ValueError(f"p2 must be between 0 and 1, got {p2}")
+    if initial_mailly < 0 or initial_moulin < 0:
+        raise ValueError("Initial bike counts must be non-negative")
+    
+    # Initialize random number generator
+    rng = np.random.default_rng(seed)
+    
+    # Initialize state
+    state = State(
+        mailly=initial_mailly,
+        moulin=initial_moulin,
+        unmet_mailly=0,
+        unmet_moulin=0
+    )
+    
+    # Initialize metrics dictionary with lists for each metric
+    metrics = {
+        'mailly': [state.mailly],
+        'moulin': [state.moulin],
+        'unmet_mailly': [state.unmet_mailly],
+        'unmet_moulin': [state.unmet_moulin],
+    }
+    
+    # Run simulation for specified number of steps
+    for step_num in range(1, steps + 1):
+        # Execute one simulation step
+        state = step(state, p1, p2, rng, metrics)
+        
+        # Record current bike counts (after the step)
+        metrics['mailly'].append(state.mailly)
+        metrics['moulin'].append(state.moulin)
+    
+    # Calculate imbalance at each time step
+    metrics['imbalance'] = [
+        mailly - moulin 
+        for mailly, moulin in zip(metrics['mailly'], metrics['moulin'])
+    ]
+    
+    # Add final imbalance (which is the last value in the imbalance list)
+    metrics['final_imbalance'] = metrics['imbalance'][-1]
+    
+    return metrics
