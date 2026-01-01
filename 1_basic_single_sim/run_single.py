@@ -24,7 +24,21 @@ def parse_args():
         Use argparse.ArgumentParser to define all required and optional arguments
     """
     # TODO: Implement argument parsing
-    pass
+    #pass
+    parser = argparse.ArgumentParser(
+        description="Single bike-sharing simulation"
+    )
+
+    parser.add_argument("--steps", type=int, required=True)
+    parser.add_argument("--p1", type=float, required=True)
+    parser.add_argument("--p2", type=float, required=True)
+    parser.add_argument("--init-mailly", dest="init_mailly", type=int, required=True)
+    parser.add_argument("--init-moulin", dest="init_moulin", type=int, required=True)
+    parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--out-csv", type=Path, required=True)
+    parser.add_argument("--plot", action="store_true")
+
+    return parser.parse_args()
 
 
 def main():
@@ -46,7 +60,36 @@ def main():
         Save metrics as tab-separated key-value pairs
     """
     # TODO: Implement main simulation workflow
-    pass
+    #pass
+    args = parse_args()
+
+    args.out_csv.parent.mkdir(parents=True, exist_ok=True)
+
+    df, metrics = run_simulation(
+        initial_mailly=args.init_mailly,
+        initial_moulin=args.init_moulin,
+        steps=args.steps,
+        p1=args.p1,
+        p2=args.p2,
+        seed=args.seed,
+    )
+
+    df.to_csv(args.out_csv, index=False)
+
+    metrics_path = args.out_csv.with_suffix(".metrics.tsv")
+    with open(metrics_path, "w") as f:
+        for key, value in metrics.items():
+            f.write(f"{key}\t{value}\n")
+
+    if args.plot:
+        plt.figure()
+        plt.plot(df["time"], df["mailly"], label="Mailly")
+        plt.plot(df["time"], df["moulin"], label="Moulin")
+        plt.xlabel("Time")
+        plt.ylabel("Number of bikes")
+        plt.legend()
+        plt.savefig(args.out_csv.with_suffix(".png"))
+
 
 
 if __name__ == "__main__":

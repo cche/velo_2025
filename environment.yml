@@ -1,0 +1,8 @@
+name: velo_2025
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy=1.26.4
+  - pyyaml=6.0.1
+  - matplotlib=3.8.4

@@ -20,7 +20,34 @@ def parse_args():
         Use argparse.ArgumentParser to define all required and optional arguments
     """
     # TODO: Implement argument parsing
-    pass
+    #pass
+    
+    parser = argparse.ArgumentParser(
+        description="Run serial parameter sweep"
+    )
+
+    parser.add_argument(
+        "--params",
+        type=Path,
+        required=True,
+        help="CSV file containing simulation parameters",
+    )
+
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        required=True,
+        help="Directory where results will be saved",
+    )
+
+    parser.add_argument(
+        "--plot",
+        action="store_true",
+        help="Generate plots",
+    )
+
+    return parser.parse_args()
+
 
 
 def main():
@@ -53,7 +80,62 @@ def main():
         - **OPTIONAL**: Handle smoothing for timeseries plots if requested
     """
     # TODO: Implement serial parameter sweep workflow
-    pass
+    #pass
+    
+    args = parse_args()
+
+    # Créer le dossier de sortie s'il n'existe pas
+    args.out_dir.mkdir(parents=True, exist_ok=True)
+
+    # Lire le fichier de paramètres
+    params_df = pd.read_csv(args.params)
+
+    all_metrics = []
+
+    # Lancer les simulations une par une
+    for run_id, row in params_df.iterrows():
+        timeseries, metrics = run_simulation(
+            initial_mailly=int(row["init_mailly"]),
+            initial_moulin=int(row["init_moulin"]),
+            steps=int(row["steps"]),
+            p1=float(row["p1"]),
+            p2=float(row["p2"]),
+            seed=int(row["seed"]),
+        )
+
+        # Ajouter l'identifiant de la simulation
+        metrics["run_id"] = run_id
+        all_metrics.append(metrics)
+
+    # Sauvegarder les métriques dans un CSV
+    metrics_df = pd.DataFrame(all_metrics)
+    metrics_path = args.out_dir / "metrics.csv"
+    metrics_df.to_csv(metrics_path, index=False)
+
+    print(f"Fichier metrics sauvegardé : {metrics_path}")
+
+    # Faire le graphique si --plot est utilisé
+    if args.plot:
+        plt.figure(figsize=(8, 5))
+        plt.plot(metrics_df["run_id"], metrics_df["mailly"], label="Mailly")
+        plt.plot(metrics_df["run_id"], metrics_df["moulin"], label="Moulin")
+        plt.plot(
+            metrics_df["run_id"],
+            metrics_df["final_imbalance"],
+            label="Balance",
+        )
+
+        plt.xlabel("Simulation")
+        plt.ylabel("Vélos")
+        plt.legend()
+        plt.tight_layout()
+
+        plot_path = args.out_dir / "metrics_3plot.png"
+        plt.savefig(plot_path)
+        plt.close()
+
+        print(f"Graphique sauvegardé : {plot_path}")
+
 
 
 if __name__ == "__main__":

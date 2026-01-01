@@ -43,7 +43,23 @@ def step(
         - Update the state by moving bikes between stations based on probabilities
     """
     # User tries to go from mailly -> moulin with prob p1
-    pass
+    #pass
+    if rng.random() < p1:
+        if state.mailly > 0:
+            state.mailly -= 1
+            state.moulin += 1
+        else:
+            metrics["unmet_mailly"] += 1
+
+    if rng.random() < p2:
+        if state.moulin > 0:
+            state.moulin -= 1
+            state.mailly += 1
+        else:
+            metrics["unmet_moulin"] += 1
+
+    return state
+
 
 
 def run_simulation(
@@ -80,4 +96,28 @@ def run_simulation(
         - Record state at each time step for the DataFrame
         - Calculate final imbalance as mailly - moulin
     """
-    pass
+    #pass
+    rng = np.random.default_rng(seed)
+
+    state = State(initial_mailly, initial_moulin)
+
+    metrics = {
+        "unmet_mailly": 0,
+        "unmet_moulin": 0,
+    }
+
+    records = []
+
+    for t in range(steps):
+        records.append(
+            {"time": t, "mailly": state.mailly, "moulin": state.moulin}
+        )
+        state = step(state, p1, p2, rng, metrics)
+
+    df = pd.DataFrame(records)
+
+    metrics["mailly"] = state.mailly
+    metrics["moulin"] = state.moulin
+    metrics["final_imbalance"] = state.mailly - state.moulin
+
+    return df, metrics
