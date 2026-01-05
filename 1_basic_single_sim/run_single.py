@@ -24,7 +24,17 @@ def parse_args():
         Use argparse.ArgumentParser to define all required and optional arguments
     """
     # TODO: Implement argument parsing
-    pass
+    parser = argparse.ArgumentParser(description="Run a single bike-sharing simulation.")
+    parser.add_argument("--steps", type=int, required=True, help="Number of simulation steps")
+    parser.add_argument("--p1", type=float, required=True, help="Probability of movement from Mailly to Moulin")
+    parser.add_argument("--p2", type=float, required=True, help="Probability of movement from Moulin to Mailly")
+    parser.add_argument("--init_mailly", type=int, required=True, help="Initial bikes at Mailly station")
+    parser.add_argument("--init_moulin", type=int, required=True, help="Initial bikes at Moulin station")
+    parser.add_argument("--seed", type=int, default=0, help="Random seed")
+    parser.add_argument("--out_csv", type=str, default="output.csv", help="Output CSV file path")
+    parser.add_argument("--plot", action="store_true", help="Generate plots")
+
+    return parser.parse_args()
 
 
 def main():
@@ -46,7 +56,29 @@ def main():
         Save metrics as tab-separated key-value pairs
     """
     # TODO: Implement main simulation workflow
-    pass
+    args = parse_args()
+    state = State(
+        mailly=args.init_mailly,
+        moulin=args.init_moulin,
+        p1=args.p1,
+        p2=args.p2,
+        seed=args.seed
+    )
+    timeseries, metrics = run_simulation(state, steps=args.steps)
+    output_dir = Path(args.out_csv).parent
+    output_dir.mkdir(parents=True, exist_ok=True)
+    timeseries.to_csv(output_dir / "timeseries.csv", index=False)
+    with open(output_dir / "metrics.tsv", "w") as f:
+        for key, value in metrics.items():
+            f.write(f"{key}\t{value}\n")
+    if args.plot:
+        plt.figure(figsize=(10, 5))
+        plt.plot(timeseries["time"], timeseries["mailly"], label="Mailly")
+        plt.plot(timeseries["time"], timeseries["moulin"], label="Moulin")
+        plt.xlabel("Time")
+        plt.ylabel("Bikes")
+        plt.legend()
+        plt.savefig(output_dir / "plot.png")
 
 
 if __name__ == "__main__":
