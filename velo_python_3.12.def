@@ -1,0 +1,31 @@
+Bootstrap: docker
+From: continuumio/miniconda3
+
+%labels
+    Author Bilal
+    Project velo_2025
+    Python 3.12
+
+%environment
+    export PATH=/opt/conda/envs/velo_env/bin:$PATH
+
+%post
+    echo "Creating conda environment velo_env with Python 3.12"
+
+    conda create -y -n velo_env python=3.12
+    conda activate velo_env
+
+    conda install -y -c conda-forge \
+        numpy \
+        pandas \
+        matplotlib \
+        mpi4py \
+        mpich
+
+    conda clean -afy
+
+%files
+    . /app
+
+%runscript
+    exec conda run -n velo_env python /app/1_basic_single_sim/run_single.py
