@@ -43,7 +43,18 @@ def step(
         - Update the state by moving bikes between stations based on probabilities
     """
     # User tries to go from mailly -> moulin with prob p1
-    pass
+    if state.mailly == 0:
+        state.unmet_mailly += 1
+    if state.moulin == 0:
+        state.unmet_moulin += 1
+    if rng.random() < p1 and state.mailly > 0:
+        state.mailly -= 1
+        state.moulin += 1
+    if rng.random() < p2 and state.moulin > 0:
+        state.moulin -= 1
+        state.mailly += 1
+
+    return state
 
 
 def run_simulation(
