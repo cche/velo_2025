@@ -43,7 +43,20 @@ def step(
         - If a station has no bikes available, increment the appropriate unmet demand counter
     """
     # TODO: Implement the step logic including unmet tracking
-    pass
+    if rng.random() < p1 and state.mailly > 0:
+        state.mailly -= 1
+        state.moulin += 1
+    elif rng.random() < p2 and state.moulin > 0:
+        state.moulin -= 1
+        state.mailly += 1
+    else:
+        # No movement occurred, check for unmet demand
+        if rng.random() < p1 and state.mailly == 0:
+            metrics["unmet_mailly"] += 1
+        if rng.random() < p2 and state.moulin == 0:
+            metrics["unmet_moulin"] += 1
+
+    return state
 
 
 def run_simulation(
@@ -78,4 +91,17 @@ def run_simulation(
         - Calculate final imbalance as mailly - moulin
     """
     # TODO: Implement the simulation loop with extended metrics
-    pass
+    state = State(mailly=initial_mailly, moulin=initial_moulin)
+    rng = np.random.default_rng(seed)
+    metrics = {
+        "mailly": [],
+        "moulin": [],
+        "unmet_mailly": 0,
+        "unmet_moulin": 0
+    }
+    for _ in range(steps):
+        state = step(state, p1, p2, rng, metrics)
+        metrics["mailly"].append(state.mailly)
+        metrics["moulin"].append(state.moulin)
+    metrics["final_imbalance"] = state.mailly - state.moulin
+    return metrics
