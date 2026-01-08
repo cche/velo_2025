@@ -126,6 +126,7 @@ def run_simulation(
     }
 
     for t in range(steps):
+        # cche -- Vous n'utilisez pas 'metrics', vous aurez pu le supprimer dans step.
         state = step(state, p1, p2, rng, metrics)
 
         history["step"].append(t)
